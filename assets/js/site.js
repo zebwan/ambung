@@ -141,6 +141,7 @@
     },
     CollectionsMedia(el, q, L) {
       const box = $('.cm-b', el), kids = $$('.cm-c a', el), tl = q({ trigger: el }); words(tl, $('h2', el), { stagger: .15 }, 0);
+      if (L.p) return PHONE.deck($('.cm-c', el), kids);
       if (!L.d) { kids.forEach(a => { const t = $('.cm-t', a); gsap.set(t, { autoAlpha: 0, y: 20 }); gsap.fromTo(a, { clipPath: 'inset(50% 50% round 10px)' }, { clipPath: 'inset(0% 0% round 8px)', ease: 'none', scrollTrigger: { trigger: a, start: 'top 90%', end: 'top 40%', scrub: true, onLeave: () => gsap.to(t, { autoAlpha: 1, y: 0, duration: .6 }), onEnterBack: () => gsap.to(t, { autoAlpha: 0, y: 20, duration: .3 }) } }); }); return; }
       const vs = $$('.cm-v > div', el), vid = i => $('video', vs[i]); let on = 0, z = 10;
       vs.forEach((v, i) => gsap.set(v, { opacity: i ? 0 : 1, zIndex: i ? 0 : 1 })); $$('.cm-v video', el).forEach(load); delete vid(0).dataset.off;
@@ -163,6 +164,7 @@
       split(h, s => { let tl; const inn = () => { tl && tl.kill(); tl = gsap.timeline({ defaults: { duration: 1 } }).to(lb, { autoAlpha: 1, y: 0 }, 0).to(s.words, { yPercent: 0, autoAlpha: 1, stagger: .05 }, .1).to(b, { autoAlpha: 1, y: 0 }, .2); };
         const out = () => { tl && tl.kill(); tl = gsap.timeline({ defaults: { duration: .4 } }).to([lb, b], { autoAlpha: 0, y: 20 }, 0).to(s.words, { yPercent: 100, autoAlpha: 0 }, 0); };
         gsap.set([lb, b], { autoAlpha: 0, y: 20 }); gsap.set(s.words, { yPercent: 100, autoAlpha: 0 }); ScrollTrigger.create({ trigger: tt, start: 'top 85%', onEnter: inn, onLeaveBack: out }); }, { autoSplit: false });
+      if (L.p) return PHONE.ladder($('.ig-c', el), cards, 66, 'strong');
       if (!L.l) { gsap.set(cards, { autoAlpha: 0, y: 100 }); ScrollTrigger.batch(cards, { start: 'top bottom', onEnter: c => gsap.to(c, { autoAlpha: 1, y: 0, duration: 1, stagger: .08 }) }); return; }
       const cap = .6 * V(), head = cards.map(c => parseFloat(getComputedStyle(c).paddingTop) + 20 + $('.hh', c).offsetHeight - parseFloat(getComputedStyle($('.hh span', c)).marginBottom) * 0); let s = 0; const n = cards.length;
       const tops = cards.map((c, i) => { const o = Math.min(120 + s, cap); if (i < n - 1) c.style.marginBottom = '200px'; s += head[i]; return o; });
@@ -192,6 +194,7 @@
     },
     EventsSlideshow(el, q, L) {
       const tl = q({ trigger: $('.ev-h', el) }); up(tl, $('.ev-h span', el), { y: 20, dur: 1 }, 0); words(tl, $('h2', el), { stagger: .025 }, 0);
+      if (L.p) { const t = $('.ev-t', el); return PHONE.walk(t, [...t.children]); }
       const t2 = q({ trigger: $('.ev-w', el) }), nv = $$('.nv', el); media(t2, $$('.ev-i', el), { stagger: .15 });
       const un = $$('.ev-i', el).map(b => { const o = $('.ev-o', b), i = o.firstElementChild, y = gsap.quickTo(i, 'y', { duration: .4 }); const mv = e => { const r = b.getBoundingClientRect(), p = parseFloat(getComputedStyle(o).paddingTop), h = r.height - i.offsetHeight - 2 * p; y(Math.min(Math.max(e.clientY - r.top - p - i.offsetHeight / 2, 0), h)); }, lv = () => y(0); b.addEventListener('mousemove', mv); b.addEventListener('mouseleave', lv); return () => { b.removeEventListener('mousemove', mv); b.removeEventListener('mouseleave', lv); }; });
       if (!L.l) return () => un.forEach(f => f());
@@ -203,9 +206,10 @@
       const w = $('.w', el), m = w.firstElementChild; const tl = L.i < 2 ? gsap.timeline({ delay: .4 + (L.first ? .5 : 0) }) : q({ trigger: el }); media(tl, [w]);
       if (L.d) gsap.fromTo(w, { y: 0 }, { y: () => 0, ease: 'none' }), gsap.fromTo(m, { yPercent: 0 }, { yPercent: 50, ease: 'none', scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true } }); else gsap.fromTo(m, { yPercent: -10 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
     },
-    CompanyStructure(el, q) { const tl = q({ trigger: el }); up(tl, $('.cs-h span', el), { dur: 1.2 }, 0); words(tl, $('h2', el), { stagger: .07, dur: .7 }, 0); up(tl, $$('.cs-g > div', el), { dur: 1.2, stagger: .08 }, .2); },
+    CompanyStructure(el, q, L) { const tl = q({ trigger: el }); up(tl, $('.cs-h span', el), { dur: 1.2 }, 0); words(tl, $('h2', el), { stagger: .07, dur: .7 }, 0); if (L.p) return PHONE.wheel($('.cs-g', el), $$('.cs-g > div', el)); up(tl, $$('.cs-g > div', el), { dur: 1.2, stagger: .08 }, .2); },
     ValuesShowcase(el, q, L) {
       const c = $$('.vs-c > div', el), tl = q({ trigger: el }); words(tl, $('h2', el), { stagger: .05, dur: .6 }, 0);
+      if (L.p) return el.classList.contains('beige') ? PHONE.flip($('.vs-c', el), c) : PHONE.ladder($('.vs-c', el), c, 66);
       if (L.l) { c.forEach(x => { x.style.marginBottom = '100px'; x.style.height = 'auto'; }); const h = Math.max(...c.map(x => x.offsetHeight)); c.forEach(x => { x.style.height = h + 'px'; }); }
       const seat = x => { const s = getComputedStyle(x); return s.position === 'sticky' ? parseFloat(s.top) : 0; };
       c.forEach(x => gsap.fromTo(x, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, ease: 'none', scrollTrigger: { trigger: x, start: 'top 85%', end: 'top 40%', scrub: true } })); void seat;
@@ -213,11 +217,12 @@
     },
     MediaGallery(el, q, L) {
       const tl = q({ trigger: el }); up(tl, $('.mg-t span', el), { y: 20, dur: 1 }, 0); words(tl, $('h2', el), {}, .1);
+      if (L.p) return PHONE.pile($$('.g', el), $$('.g .f', el));
       $$('.g', el).forEach(r => { const f = $$('.f', r); media(q({ trigger: r }), f, { stagger: .15 }); if (L.d) drift(f, r); });
     },
     HistoryTimeline(el, q, L) {
       const body = $('.ht-b', el), tr = $('.ht-t', el), sl = [...tr.children], ims = $$('.ht-i img', el), th = $$('.ht-n button', el), bar = $('.ht-p', el), dot = $('i', bar), line = $('div', bar), fill = $('b', bar), pin = $('u', bar);
-      const tl = q({ trigger: el }); words(tl, $('h2', el), { stagger: .07, dur: .6 }, 0); up(tl, bar, { y: 20, dur: .6 }, .2); up(tl, sl, { stagger: .12 }, .2);
+      const tl = q({ trigger: el }); words(tl, $('h2', el), { stagger: .07, dur: .6 }, 0); if (L.p) return PHONE.years([tr], sl); up(tl, bar, { y: 20, dur: .6 }, .2); up(tl, sl, { stagger: .12 }, .2);
       if (!L.t) { gsap.timeline({ scrollTrigger: { trigger: body, start: 'top bottom', end: 'bottom top', scrub: true, invalidateOnRefresh: true }, defaults: { ease: 'none', duration: 1 } }).fromTo(fill, { scaleY: 0, scaleX: 1 }, { scaleY: 1 }, 0).fromTo(pin, { y: 0 }, { y: () => line.offsetHeight - 5 }, 0).fromTo(dot, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: .5, duration: .5 }, 0); return; }
       let max, off, wd, main, d; const px = gsap.utils.toArray(ims).map(i => gsap.quickSetter(i, 'xPercent'));
       const sync = () => { const e = main.progress() * max, w = W(); sl.forEach((s, i) => { const c = off[i] + wd[i] / 2; px[i](5 * (c - (e + w / 2)) / w); th[i] && th[i].classList.toggle('on', c >= e && c < e + w); }); };
@@ -229,20 +234,20 @@
       set(); const go = i => { gsap.killTweensOf(main); gsap.to(main, { progress: Math.min(off[i], max) / max, duration: 1.4, onUpdate: sync }); }, hs = th.map((b, i) => { const f = () => go(i); b.addEventListener('click', f); return () => b.removeEventListener('click', f); });
       let t; const rs = () => { clearTimeout(t); t = setTimeout(set, 200); }; addEventListener('resize', rs); return () => { removeEventListener('resize', rs); d.kill(); main.kill(); hs.forEach(f => f()); bar.style.top = ''; gsap.set([tr, fill, pin, dot, ...ims], { clearProps: 'all' }); };
     },
-    CollectionsBoxes(el, q) { const tl = q({ trigger: el }); up(tl, $('.cb-h span', el), { y: 20, dur: 1 }, 0); words(tl, $('h2', el), { stagger: .05, dur: .7 }, .05); words(tl, $('.cb-h p', el), { stagger: .01, dur: .6 }, .15); media(tl, $$('.cb-g a', el), { stagger: .12 }, .3); },
-    TextWithUnevenMedia(el, q, L) { said(el, q); const f = $$('.f', el); media(q({ trigger: L.t ? $('.sb', el) : f[0] }), f); if (L.d) gsap.fromTo($$('.pan', el), { y: 0 }, { y: 0 }), f.forEach((x, i) => gsap.fromTo(x, { y: i ? -40 : 40 }, { y: i ? 40 : -40, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } })); },
-    TextWithEdgesMedia(el, q, L) { said(el, q); const f = $$('.f', el); media(q({ trigger: f[0] }), f); if (L.d) drift(f, f[0].parentNode); },
-    TextWithCtaMedia(el, q, L) { said(el, q); const f = $$('.f', el); media(q({ trigger: f[0] }), f); if (L.d) drift(f, f[0].parentNode);
+    CollectionsBoxes(el, q, L) { const tl = q({ trigger: el }); up(tl, $('.cb-h span', el), { y: 20, dur: 1 }, 0); words(tl, $('h2', el), { stagger: .05, dur: .7 }, .05); words(tl, $('.cb-h p', el), { stagger: .01, dur: .6 }, .15); if (L.p) return PHONE.peel($('.cb-g', el), $$('.cb-g a', el)); media(tl, $$('.cb-g a', el), { stagger: .12 }, .3); },
+    TextWithUnevenMedia(el, q, L) { said(el, q); const f = $$('.f', el); media(q({ trigger: L.t ? $('.sb', el) : f[0] }), f); if (L.p && f[1]) { gsap.set(f[0], { position: 'relative', zIndex: 2 }); gsap.fromTo(f[0], { y: -14 }, { y: () => f[0].offsetHeight * .34, ease: 'none', scrollTrigger: { trigger: f[0], start: 'top 80%', end: () => '+=' + V() * .9, scrub: .3 } }); } if (L.d) gsap.fromTo($$('.pan', el), { y: 0 }, { y: 0 }), f.forEach((x, i) => gsap.fromTo(x, { y: i ? -40 : 40 }, { y: i ? 40 : -40, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } })); },
+    TextWithEdgesMedia(el, q, L) { said(el, q); const f = $$('.f', el); if (L.p) return PHONE.deck(f[0].parentNode, f); media(q({ trigger: f[0] }), f); if (L.d) drift(f, f[0].parentNode); },
+    TextWithCtaMedia(el, q, L) { said(el, q); const f = $$('.f', el); if (L.p) return PHONE.deck(f[0].parentNode, f); media(q({ trigger: f[0] }), f); if (L.d) drift(f, f[0].parentNode);
       const hs = f.map(x => { const i = $('.pan', x), a = () => gsap.to(i, { scale: 1.1, duration: 1.75 }), b = () => gsap.to(i, { scale: 1, duration: 1.75 }); x.addEventListener('mouseenter', a); x.addEventListener('mouseleave', b); return () => { x.removeEventListener('mouseenter', a); x.removeEventListener('mouseleave', b); }; }); return () => hs.forEach(h => h()); },
     TextWithSingleMedia(el, q, L) { said(el, q); const f = $('.f', el); media(q({ trigger: f }), [f]); if (L.d) gsap.fromTo(f, { y: -40 }, { y: 40, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } }); },
-    Certifications(el, q) { const tl = q({ trigger: el }); up(tl, $('.in > span', el), { y: 20, dur: 1 }, 0); up(tl, $$('.ce-l > div', el), { y: 40, dur: 1.2, stagger: .1 }, .15); },
+    Certifications(el, q, L) { const tl = q({ trigger: el }); up(tl, $('.in > span', el), { y: 20, dur: 1 }, 0); if (L.p) return PHONE.peel($('.ce-l', el), $$('.ce-l > div', el)); up(tl, $$('.ce-l > div', el), { y: 40, dur: 1.2, stagger: .1 }, .15); },
     ContentFeatures(el, q, L) {
       const w = $('.cf-w', el), c = $('.cf-c', el), bg = $('.cf-b', el), bm = $('.cf-m', el), inn = $('.cf-i', el), hh = $('.cf-h', el);
       if (hh) { const tl = q({ trigger: el }); up(tl, $('.t7', hh), { y: 20, dur: 1 }, 0); words(tl, $('h2', hh), {}, .1); tl.fromTo($$('.t9', hh), { autoAlpha: 0 }, { autoAlpha: 1, duration: 1 }, .2); }
       if (!L.d) { const gt = () => parseFloat(getComputedStyle(w).paddingLeft);
         gsap.fromTo(bm, { clipPath: () => `inset(0px ${gt()}px 0px ${gt()}px round 10px)` }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', ease: 'none', scrollTrigger: { trigger: bm, start: 'top bottom', end: 'top top', scrub: true, invalidateOnRefresh: true } });
         ScrollTrigger.create({ trigger: bm, start: 'top top', endTrigger: c, end: 'bottom bottom', pin: bm, pinSpacing: false, invalidateOnRefresh: true });
-        const tl = q({ trigger: w, start: 'top 35%' }); up(tl, [$('.cf-a .t8', el), $('.cf-a .t4', el)], { dur: 1, stagger: .1 }, 0); up(tl, $('.cf-f > h3', el), { y: 20, dur: 1 }, .2); up(tl, $$('.cf-f li', el), { dur: 1, stagger: .08 }, .3); return () => gsap.set(inn, { clearProps: 'all' }); }
+        const tl = q({ trigger: w, start: 'top 35%' }); up(tl, [$('.cf-a .t8', el), $('.cf-a .t4', el)], { dur: 1, stagger: .1 }, 0); up(tl, $('.cf-f > h3', el), { y: 20, dur: 1 }, .2); const bx = L.p && $('.cf-f .boxes', el); if (bx) { const un = PHONE.focus(bx, [...bx.children]); return () => { un(); gsap.set(inn, { clearProps: 'all' }); }; } if (L.p) $$('.cf-f li', el).forEach((x, i) => gsap.fromTo(x, { x: i % 2 ? 130 : -130, rotation: i % 2 ? 5 : -5, autoAlpha: 0 }, { x: 0, rotation: 0, autoAlpha: 1, ease: 'power2.out', scrollTrigger: { trigger: x, start: 'top 98%', end: 'top 66%', scrub: .4 } })); else up(tl, $$('.cf-f li', el), { dur: 1, stagger: .08 }, .3); return () => gsap.set(inn, { clearProps: 'all' }); }
       const H = V(), ch = inn.scrollHeight, r = H / (H + ch), a = ch / (H + ch), mt = () => pull(w.offsetHeight);
       gsap.set(w, { marginTop: mt() });
       gsap.timeline({ scrollTrigger: { trigger: w, start: 'center center', end: () => '+=' + (V() + inn.scrollHeight), pin: true, scrub: true, invalidateOnRefresh: true, onRefreshInit: () => gsap.set(w, { marginTop: mt() }) } })
@@ -297,8 +302,8 @@
   const start = () => {
     const first = R.classList.contains('arriving'); let once = first;
     const mm = gsap.matchMedia();
-    mm.add({ d: '(min-width:1200px)', l: '(min-width:992px)', t: '(min-width:768px)', all: 'all' }, ctx => {
-      const { d, l, t } = ctx.conditions, L0 = { d, l, t, first: once }, stops = []; once = false;
+    mm.add({ d: '(min-width:1200px)', l: '(min-width:992px)', t: '(min-width:768px)', p: '(max-width:767px) and (min-height:480px)', all: 'all' }, ctx => {
+      const { d, l, t, p } = ctx.conditions, L0 = { d, l, t, p, first: once }, stops = []; once = false;
       const q = st => gsap.timeline({ scrollTrigger: { start: d ? 'top 82%' : 'top bottom', ...st } });
       if (grid) cols(l ? 3 : Math.min(2, +grid.dataset.c || 2));
       $$('.main > section').forEach((el, i) => { const f = S[el.dataset.part]; if (!f || el.matches('[data-film]')) return; const s = f(el, q, { ...L0, i }); if (typeof s === 'function') stops.push(s); });
