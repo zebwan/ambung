@@ -1,4 +1,4 @@
-/* Ambung hero: the film plays by scroll, from the cave to the closed box.
+/* Ambung hero: the film plays by scroll, from the hilltop, down into the cave, to the closed box.
    The film comes in small files of H.264 pictures (build/pack.py). This page decodes them itself, sixteen at a time, and keeps only a small window around
    the reader; browsers that cannot do that get WebP pictures. The nearest stretch loads first, then the rest of the film, ahead of the reader.
    The picture is drawn BETWEEN two frames, so a slow scroll never steps. The glide itself is Lenis; the film reads its
@@ -10,7 +10,7 @@
   const PK = JSON.parse(document.getElementById('pack').textContent);
   const FPS = PK.fps, P = PK.parts, FALL = 22, HOLD = 44;
   const pauses = [P.black1, P.black2].flatMap(([a]) => [[a, .6], [a + FALL, 2.6], [a + FALL + HOLD, .6]]);
-  const legs = [[0, .8], [P.show[0], .6], ...pauses.slice(0, 3), [P.sort[0], .55], ...pauses.slice(3), [P.pack[0], .55], [PK.total - 1, 0]];      // [from film frame, screen-heights x100 per frame]
+  const legs = [[0, .7], [P.show[0], .6], ...pauses.slice(0, 3), [P.sort[0], .55], ...pauses.slice(3), [P.pack[0], .55], [PK.total - 1, 0]];      // [from film frame, screen-heights x100 per frame]
   let sum = 0; const road = legs.map(([f, w], i) => { const at = sum; if (i < legs.length - 1) sum += (legs[i + 1][0] - f) * w; return [f, at]; });
   film.style.setProperty('--len', Math.round(sum / END + 100)); if (window.ScrollTrigger && window.__ready) ScrollTrigger.refresh();
   const filmAt = q => { const d = q * sum; let i = 1; while (i < road.length - 1 && road[i][1] < d) i++; const [f0, a] = road[i - 1], [f1, b] = road[i]; return f0 + (f1 - f0) * (d - a) / (b - a); };      // scroll share -> film frame
@@ -19,6 +19,7 @@
   says.forEach(e => { const r = spots[e.dataset.in]; if (r) { e.dataset.from = r[0] / FPS; e.dataset.to = r[1] / FPS; } });
   const flys = says.filter(e => e.classList.contains('lux')).map(e => [e.firstElementChild, +e.dataset.from, +e.dataset.to]);      // the lines over the film drift slowly upwards with the scroll
   const upright = matchMedia('(max-aspect-ratio: 9999/10000)');
+  const VER = (document.currentScript.src.match(/\?v=\d+/) || [''])[0];      // a new film never mixes with files kept from an old one
   let AHEAD = 22, BEHIND = 6; const PAR = 4, N = PK.total, G = PK.gop, C = PK.chunk, DIR = 'assets/reel/';
   let set, S, at0, mode, files, small, bmps, tiny, gops, decoder, jobs = 0, busy = 0, gen = 0, cur = 0, dir = 1, shown = -1, near = true, top = 0, span = 1, drawn = false, still = -99, strikes = 0, lost = 0, pace = 0, took = .3, tick = 0, last = 0, rest = false;      // pace: film frames a second under the reader's hand; took: seconds a file needs to arrive
 
@@ -50,7 +51,7 @@
     while (busy < (here().st === 2 ? PAR : 2)) {
       const f = next(); if (!f) return;
       f.st = 1; busy++; const t0 = performance.now();
-      fetch(`${DIR}${set}-${f.name}.bin`, { priority: f === here() ? 'high' : 'auto' }).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => { if (g !== gen) return; busy--; f.st = 2; f.data = b; took = took * .6 + (performance.now() - t0) / 1000 * .4; warm(); pump(); },
+      fetch(`${DIR}${set}-${f.name}.bin${VER}`, { priority: f === here() ? 'high' : 'auto' }).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => { if (g !== gen) return; busy--; f.st = 2; f.data = b; took = took * .6 + (performance.now() - t0) / 1000 * .4; warm(); pump(); },
         () => { if (g !== gen) return; busy--; f.tries++; f.st = f.tries < 5 ? 0 : 3; setTimeout(() => g === gen && pump(), 800 * f.tries); });
     }
   };
@@ -107,7 +108,7 @@
     if (upright.matches !== (set === 'm')) start();
     top = film.getBoundingClientRect().top + scrollY; span = Math.max(1, film.offsetHeight - film.firstElementChild.offsetHeight);
   };
-  let was = -1, wide = 38;
+  let was = -1;
   const frame = now => {
     const y = lenis ? lenis.animatedScroll : scrollY, p = Math.min(1, Math.max(0, (y - top) / span)), q = Math.min(1, p / END);
     if (near) {
@@ -116,8 +117,8 @@
       if (f !== cur) { dir = f > cur ? 1 : -1; cur = f; warm(); pump(); }
       if (Math.abs(pos - shown) > .002) draw(pos);
       if (p !== was) { was = p; const s = at / FPS; const say = says.filter(e => s >= +e.dataset.from).pop();      // upright: the words sit under the film, so each one stays until the next
-        says.forEach(e => e.classList.toggle('on', set === 'm' ? e === say : s >= +e.dataset.from && s <= +e.dataset.to)); if (set === 'd') flys.forEach(([e, f0, f1]) => { if (s > f0 - .6 && s < f1 + .8) e.style.transform = `translate3d(0,${((.5 - (s - f0) / (f1 - f0)) * 9).toFixed(2)}svh,0)`; }); film.classList.toggle('done', p > .985); film.classList.toggle('moved', at > 40); if (!rest && at > PK.total * .55) { rest = true; document.querySelectorAll('img[loading=lazy]').forEach(i => { i.loading = 'eager'; }); }
-        const m = Math.min(1, Math.max(0, (at - P.show[0]) / (P.show[1] - P.show[0]))), x = 38 + 11.65 * m * m * (3 - 2 * m); if (set === 'd' && x !== wide) { wide = x; cv.style.objectPosition = x.toFixed(2) + '% 50%'; } else if (set === 'm' && wide) { wide = 0; cv.style.objectPosition = ''; } }
+        says.forEach(e => e.classList.toggle('on', set === 'm' ? e === say : s >= +e.dataset.from && s <= +e.dataset.to)); if (set === 'd') flys.forEach(([e, f0, f1]) => { if (s > f0 - .6 && s < f1 + .8) e.style.transform = `translate3d(0,${((.5 - (s - f0) / (f1 - f0)) * 9).toFixed(2)}svh,0)`; }); film.classList.toggle('done', p > .985); film.classList.toggle('moved', at > 128); if (!rest && at > PK.total * .55) { rest = true; document.querySelectorAll('img[loading=lazy]').forEach(i => { i.loading = 'eager'; }); }
+}
     }
     requestAnimationFrame(frame);
   };

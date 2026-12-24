@@ -13,7 +13,8 @@
   // ---------- the glide ----------
   const lenis = window.lenis = calm ? null : new Lenis(film ? { lerp: .085, wheelMultiplier: .9 } : { duration: 1.2, smoothWheel: true });
   if (lenis) { lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); }
-  const to = (t, o = {}) => { if (lenis) lenis.scrollTo(t, { duration: 1.6, ...o }); else (typeof t === 'number' ? scrollTo(0, t) : t.scrollIntoView()); };
+  let opening = null;      // a press on a link while the opening still plays ends it first, then goes
+  const to = (t, o = {}) => { if (opening) { opening.progress(1); return setTimeout(() => to(t, o), 120); } if (lenis) lenis.scrollTo(t, { duration: 1.6, ...o }); else (typeof t === 'number' ? scrollTo(0, t) : t.scrollIntoView()); };
 
   // ---------- small films play only while they are on screen ----------
   const load = v => { if (v.dataset.src) { v.src = v.dataset.src; delete v.dataset.src; } }, play = v => { load(v); v.play().catch(() => {}); };
@@ -286,10 +287,10 @@
     if (!el || store.get('seen') || scrollY > 40 || location.hash || R.classList.contains('arriving')) { el && el.remove(); return done(); }
     store.set('seen', 1); lenis.stop(); const r = w.getBoundingClientRect(), k = W() * (W() < 768 ? .7 : .85) / r.width, y = V() / 2 - (r.top + r.height / 2), x = W() / 2 - (r.left + r.width / 2), ps = $$('path', w);
     gsap.set(el, { autoAlpha: 1 }); gsap.set(bar, { autoAlpha: 0 }); gsap.set(w, { scale: k, x, y, transformOrigin: '50% 50%' }); gsap.set(h1, { autoAlpha: 0, y: 40 });
-    const tl = gsap.timeline({ onComplete: () => el.remove() }); ps.forEach((p, i) => tl.fromTo(p, { y: 50, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.5 }, .6 + .18 * Math.pow(i, .75)));
+    const tl = opening = gsap.timeline({ onComplete: () => el.remove() }); ps.forEach((p, i) => tl.fromTo(p, { y: 50, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.5 }, .6 + .18 * Math.pow(i, .75)));
     const mid = k * r.height / 2 + 34, [a, b, c] = $$('span', el); gsap.set([a, b], { yPercent: -50, marginTop: W() < 768 ? -mid : 0 }); if (W() >= 768) gsap.set([a, b], { marginTop: -mid });
     tl.fromTo([a, b], { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 1.4 }, 1.1).fromTo(c, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 1.4 }, 1.5)
-      .to([a, b, c], { autoAlpha: 0, duration: .5 }, 2.9).to(el, { autoAlpha: 0, duration: .8 }, 2.9).to(w, { scale: 1, x: 0, y: 0, duration: 1.5, ease: woop, clearProps: 'transform' }, 2.9).to(bar, { autoAlpha: 1, duration: .6, clearProps: 'opacity,visibility' }, 3.9).to(h1, { autoAlpha: 1, y: 0, duration: 1.2, clearProps: 'all' }, 3.7).add(() => { lenis.start(); done(); }, 4.4);
+      .to([a, b, c], { autoAlpha: 0, duration: .5 }, 2.9).to(el, { autoAlpha: 0, duration: .8 }, 2.9).to(w, { scale: 1, x: 0, y: 0, duration: 1.5, ease: woop, clearProps: 'transform' }, 2.9).to(bar, { autoAlpha: 1, duration: .6, clearProps: 'opacity,visibility' }, 3.9).to(h1, { autoAlpha: 1, y: 0, duration: 1.2, clearProps: 'all' }, 3.7).add(() => { opening = null; lenis.start(); done(); }, 4.4);
   };
 
   // ---------- start ----------
